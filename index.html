@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kostas Chartsias — Senior R&D Engineer</title>
+<meta name="description" content="Kostas Chartsias — Senior R&D Engineer, Electrical & Computer Engineer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0f1a;
+    --surface: #111a2b;
+    --surface-2: #17233a;
+    --text: #e8edf5;
+    --text-muted: #8996ac;
+    --signal: #4fd9c0;
+    --signal-dim: rgba(79,217,192,0.35);
+    --amber: #f0a85a;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background: var(--signal-dim); color: var(--text); }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* faint radar-grid backdrop */
+  .grid-bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  .noise-glow{
+    position:fixed; top:-20%; left:50%; transform:translateX(-50%);
+    width:900px; height:900px; z-index:-1; pointer-events:none;
+    background: radial-gradient(circle, rgba(79,217,192,0.08) 0%, transparent 65%);
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px clamp(20px,5vw,56px);
+    background: rgba(10,15,26,0.7);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .callsign{
+    font-family: var(--mono); font-size:13px; letter-spacing:0.06em;
+    color: var(--text); display:flex; align-items:center; gap:8px;
+  }
+  .callsign .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--signal);
+    box-shadow: 0 0 8px var(--signal);
+    animation: blink 2.6s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  nav ul{
+    list-style:none; display:flex; gap:clamp(14px,2vw,28px);
+    font-family: var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+  nav a{
+    color: var(--text-muted); position:relative; padding-bottom:4px;
+    transition: color .25s ease;
+  }
+  nav a:hover, nav a.active{ color: var(--signal); }
+  nav a.active::after{
+    content:''; position:absolute; left:0; right:0; bottom:-6px; height:1.5px;
+    background: var(--signal); box-shadow:0 0 6px var(--signal);
+  }
+  .nav-scroll{ overflow-x:auto; scrollbar-width:none; }
+  .nav-scroll::-webkit-scrollbar{ display:none; }
+
+  /* ---------- layout scaffold with side trace ---------- */
+  main{ position:relative; max-width:1180px; margin:0 auto; padding: 0 clamp(20px,5vw,56px); }
+
+  .trace{
+    position:absolute; left:0; top:0; bottom:0; width:1px;
+    background: linear-gradient(to bottom, transparent, var(--border-strong) 4%, var(--border-strong) 96%, transparent);
+    display:none;
+  }
+  .pulse{
+    position:absolute; left:-2.5px; width:6px; height:6px; border-radius:50%;
+    background: var(--signal); box-shadow: 0 0 12px 2px var(--signal);
+    animation: travel 7s linear infinite;
+  }
+  @keyframes travel{
+    0%{ top:0%; opacity:0; }
+    5%{ opacity:1; }
+    95%{ opacity:1; }
+    100%{ top:100%; opacity:0; }
+  }
+
+  .node{
+    position:absolute; left:-5.5px; width:12px; height:12px; border-radius:50%;
+    background: var(--bg); border:1.5px solid var(--signal);
+  }
+
+  section{ position:relative; padding: 96px 0 40px; scroll-margin-top: 90px; }
+  section:first-of-type{ padding-top:150px; }
+
+  .eyebrow{
+    font-family: var(--mono); font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--signal); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background: var(--signal);
+  }
+
+  h2.section-title{
+    font-family: var(--display); font-weight:600; font-size: clamp(26px,3.2vw,36px);
+    margin-bottom: 34px; color:var(--text);
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:grid; grid-template-columns: 1.3fr 1fr; gap:48px; align-items:end;
+  }
+  .hero-name{
+    font-family: var(--display); font-weight:700; letter-spacing:-0.02em;
+    font-size: clamp(40px, 6.4vw, 74px); line-height:1.02; color:var(--text);
+  }
+  .hero-role{
+    font-family: var(--mono); font-size: clamp(13px,1.6vw,16px); letter-spacing:0.04em;
+    color: var(--amber); margin-top:18px;
+  }
+  .hero-tagline{
+    max-width: 46ch; margin-top:22px; color: var(--text-muted); font-size:16.5px;
+  }
+  .hero-links{ display:flex; gap:14px; flex-wrap:wrap; margin-top:30px; }
+  .btn{
+    font-family: var(--mono); font-size:12.5px; letter-spacing:0.04em;
+    padding:10px 18px; border-radius:2px; border:1px solid var(--border-strong);
+    transition: all .25s ease; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{ border-color:var(--signal); color:var(--signal); box-shadow:0 0 14px -4px var(--signal); }
+  .btn.primary{ background:var(--signal); color:#06110e; border-color:var(--signal); font-weight:600; }
+  .btn.primary:hover{ box-shadow:0 0 22px -4px var(--signal); color:#06110e; }
+
+  .telemetry{
+    background: var(--surface); border:1px solid var(--border); border-radius:6px;
+    padding:22px; font-family:var(--mono);
+  }
+  .telemetry-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:12px 0; border-bottom:1px dashed var(--border);
+  }
+  .telemetry-row:last-child{ border-bottom:none; }
+  .telemetry-label{ font-size:11px; letter-spacing:0.08em; color:var(--text-muted); text-transform:uppercase; }
+  .telemetry-value{ font-size:20px; color:var(--signal); font-weight:600; }
+
+  .link-path{
+    margin-top:56px; display:flex; align-items:center; gap:0;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.05em; color:var(--text-muted);
+    flex-wrap:wrap;
+  }
+  .link-node{
+    border:1px solid var(--border-strong); padding:8px 12px; border-radius:3px; white-space:nowrap;
+    background:var(--surface);
+  }
+  .link-seg{ flex:1; min-width:24px; height:1px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px); margin:0 6px; position:relative; top:0; }
+
+  /* ---------- profile ---------- */
+  .profile-text{ max-width: 74ch; color: var(--text-muted); font-size:16.5px; }
+  .profile-text strong{ color:var(--text); font-weight:600; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+  .chip{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.03em;
+    padding:7px 13px; border:1px solid var(--border-strong); border-radius:20px;
+    color:var(--text-muted); transition:.25s ease;
+  }
+  .chip:hover{ color:var(--signal); border-color:var(--signal); }
+
+  /* ---------- experience ---------- */
+  .job{ margin-bottom:56px; }
+  .job-head{
+    display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:10px;
+    margin-bottom:6px;
+  }
+  .job-org{ font-family:var(--display); font-size:21px; font-weight:600; color:var(--text); }
+  .job-period{ font-family:var(--mono); font-size:12px; color:var(--amber); }
+  .job-role{ color:var(--signal); font-family:var(--mono); font-size:13px; margin-bottom:18px; }
+
+  .job-group{ margin-top:20px; }
+  .job-group-title{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:10px;
+  }
+  .job ul{ list-style:none; }
+  .job li{
+    position:relative; padding-left:20px; margin-bottom:9px; color:var(--text-muted); font-size:15px;
+  }
+  .job li::before{
+    content:''; position:absolute; left:0; top:9px; width:6px; height:1.5px; background:var(--signal);
+  }
+  .job li strong{ color: var(--text); font-weight:600; }
+
+  .eu-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .eu-tag{
+    font-family:var(--mono); font-size:11px; padding:5px 10px; border:1px dashed var(--border-strong);
+    color:var(--text-muted); border-radius:2px;
+  }
+
+  /* ---------- projects grid ---------- */
+  .projects-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:14px;
+  }
+  .project-card{
+    background: var(--surface); border:1px solid var(--border); border-radius:6px; padding:20px;
+    transition: border-color .25s ease, transform .25s ease;
+  }
+  .project-card:hover{ border-color:var(--signal-dim); transform:translateY(-3px); }
+  .project-name{ font-family:var(--display); font-weight:600; font-size:17px; margin-bottom:6px; }
+  .project-meta{ font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:0.04em; }
+
+  /* ---------- toolkit ---------- */
+  .toolkit-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:28px; }
+  .toolkit-cat-title{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:14px;
+  }
+
+  /* ---------- education / certs ---------- */
+  .edu-block{
+    border-left:2px solid var(--signal-dim); padding-left:22px; margin-bottom:26px;
+  }
+  .edu-degree{ font-family:var(--display); font-weight:600; font-size:19px; }
+  .edu-school{ color:var(--signal); font-family:var(--mono); font-size:13px; margin:4px 0 10px; }
+  .edu-period{ font-family:var(--mono); font-size:11px; color:var(--text-muted); }
+  .edu-thesis{ color:var(--text-muted); margin-top:10px; font-size:14.5px; }
+
+  .cert-cols{ display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:30px; margin-top:8px;}
+  .cert-cols h4{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;}
+  .cert-cols p{ color:var(--text-muted); font-size:14.5px; }
+
+  /* ---------- contact / footer ---------- */
+  .contact-grid{
+    display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:30px;
+  }
+  .contact-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:20px;
+  }
+  .contact-label{ font-family:var(--mono); font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;}
+  .contact-value{ font-family:var(--mono); font-size:14.5px; color:var(--signal); word-break:break-word; }
+
+  footer{
+    text-align:center; padding:50px 20px 70px; font-family:var(--mono); font-size:11.5px;
+    color: var(--text-muted); border-top:1px solid var(--border); margin-top:60px;
+  }
+
+  .reveal{ opacity:0; transform:translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (min-width:900px){
+    .trace{ display:block; }
+    main{ padding-left: calc(clamp(20px,5vw,56px) + 26px); }
+  }
+
+  @media (max-width:820px){
+    .hero{ grid-template-columns: 1fr; }
+    nav ul{ gap:14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="noise-glow"></div>
+
+<header>
+  <div class="callsign"><span class="dot"></span>K. CHARTSIAS // R&amp;D</div>
+  <nav class="nav-scroll">
+    <ul>
+      <li><a href="#profile">Profile</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#toolkit">Toolkit</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="trace"><div class="pulse"></div></div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Senior R&amp;D Engineer</div>
+        <h1 class="hero-name">Kostas<br>Chartsias</h1>
+        <div class="hero-role">ELECTRICAL &amp; COMPUTER ENGINEER </div>
+        <p class="hero-tagline">Solutions architect for EU-funded telecom R&amp;D</p>
+        <div class="hero-links">
+          <a class="btn primary" href="mailto:kchartsias(at)yahoo.gr">Email me</a>
+          <a class="btn" href="tel:+306930776230">+30 693 077 6230</a>
+          <a class="btn" href="https://scholar.google.com/citations?user=XQZe3GsAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+        </div>
+
+
+      <div class="telemetry">
+        <div class="telemetry-row"><span class="telemetry-label">Active since</span><span class="telemetry-value">2015</span></div>
+        <div class="telemetry-row"><span class="telemetry-label">EU-funded programs</span><span class="telemetry-value">10</span></div>
+        <div class="telemetry-row"><span class="telemetry-label">Organizations</span><span class="telemetry-value">4</span></div>
+        <div class="telemetry-row"><span class="telemetry-label">Current focus</span><span class="telemetry-value" style="font-size:14px;">Agentic AI</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <div class="node"></div>
+    <div class="eyebrow">01 — Profile</div>
+    <h2 class="section-title">What I do</h2>
+    <p class="profile-text reveal">
+      I'm a <strong>Corporate Technical Coordinator and Solutions Architect</strong> who has spent a decade inside European Commission-funded ICT projects — carrying them from technical research and use-case definition through requirements engineering, architecture, development, testing and delivery. My work sits at the intersection of <strong>telecommunications, software and standards</strong>, balancing scope, schedule, cost, quality and risk across complex wireless and network-management initiatives.
+    </p>
+    <div class="chips reveal">
+      <span class="chip">Solutions Architecture</span>
+      <span class="chip">Requirements Engineering</span>
+      <span class="chip">EU R&amp;D Projects</span>
+      <span class="chip">Wireless Networks &amp; SDN</span>
+      <span class="chip">Network Management Systems</span>
+      <span class="chip">Cloud, Edge &amp; Observability</span>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="node"></div>
+    <div class="eyebrow">02 — Experience</div>
+    <h2 class="section-title">Where I've built it</h2>
+
+    <div class="job reveal">
+      <div class="job-head">
+        <div class="job-org">Intracom Telecom</div>
+        <div class="job-period">Apr 2016 – Nov 2018 · Nov 2019 – Present</div>
+      </div>
+      <div class="job-role">Senior R&amp;D Engineer, Wireless Network Systems Department</div>
+
+      <div class="job-group">
+        <div class="job-group-title">OpenOP Module Leader (AI²) — ETSI · Sep 2025–Present</div>
+        <p style="color:var(--text-muted); font-size:15px; margin-bottom:14px;">Leading the OpenOP AI Module, exposing the platform's northbound-interface capabilities to AI agents and LLMs — enabling agentic orchestration of network operations via CAMARA APIs and natural-language interaction for operators and application providers.</p>
+      </div>
+
+      <div class="job-group">
+        <div class="job-group-title">Strategic &amp; Product Innovation</div>
+        <ul>
+          <li>Positioned Intracom's wireless <strong>X-Haul</strong> solutions for next-generation cell-free architecture within the MARSAL 5GPPP project.</li>
+          <li>Led alignment of <strong>IEEE 1588</strong> synchronization on the Ultralink-GX-80 E-band radio with O-RAN transport-network requirements.</li>
+          <li>Positioned disaggregated X-Haul as an edge-computing platform by enabling Docker Swarm on disaggregated routers for the 6G-BRICKS cloud-to-edge continuum.</li>
+          <li>Positioned generative AI as an intelligence layer atop IoT and wireless-network management systems within the 6G-OPTIMUS proposal.</li>
+        </ul>
+      </div>
+
+      <div class="job-group">
+        <div class="job-group-title">Solutions Architecture</div>
+        <ul>
+          <li>Designed resource-balancing and network-availability algorithms for the <strong>WiBAS PtMP</strong> Network Management System.</li>
+          <li>Defined requirements, software architecture and protocols for <strong>network slicing</strong> across multiple wireless products.</li>
+          <li>Specified and tested <strong>NETCONF</strong> adaptation of baseband modules using ONF TR-532 YANG models.</li>
+          <li>Defined edge-computing solutions for third-party switches and routers, including Alpha white-box switches and the Adtran NOS.</li>
+          <li>Validated <strong>OpenDaylight</strong> SDN-controller and embedded OpenFlow-switch requirements through comprehensive test cases.</li>
+          <li>Architected infrastructure-monitoring applications using three-tier architectures and supporting microservices.</li>
+          <li>Defined requirements, technical solution and bill of materials for Intracom's first telecom-equipment installation on <strong>IPTO high-voltage towers</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="job-group">
+        <div class="job-group-title">Engineering</div>
+        <ul>
+          <li>Evaluated dynamic-programming and metaheuristic algorithms for resource-constrained shortest-path problems, plus deep-learning models for wireless X-Haul traffic prediction.</li>
+          <li>Performed link-budget calculations covering free-space path loss and fog, gas and rain attenuation.</li>
+          <li>Created and executed test cases for NETCONF, SNMP and REST interfaces.</li>
+          <li>Developed and containerized three-tier infrastructure-monitoring applications for switches, servers, wireless systems and smart plugs.</li>
+        </ul>
+      </div>
+
+      <div class="job-group">
+        <div class="job-group-title">EU Projects Contributed</div>
+        <div class="eu-tags">
+          <span class="eu-tag">OPTIMUS-6G (SNS JU · Task Leader)</span>
+          <span class="eu-tag">6G-BRICKS (SNS JU)</span>
+          <span class="eu-tag">XGAIN (Horizon Europe · Task Leader)</span>
+          <span class="eu-tag">MARSAL</span>
+          <span class="eu-tag">TERAWAY</span>
+          <span class="eu-tag">5G-VICTORI</span>
+          <span class="eu-tag">5G-VINNI</span>
+          <span class="eu-tag">5G BLUESPACE</span>
+          <span class="eu-tag">SPEED-5G</span>
+          <span class="eu-tag">CHARISMA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="job reveal">
+      <div class="job-head">
+        <div class="job-org">Hellenic Navy General Staff</div>
+        <div class="job-period">Nov 2018 – Nov 2019</div>
+      </div>
+      <div class="job-role">Systems and Network Engineer</div>
+      <ul>
+        <li>Mapped networks and managed racks, patch panels and cabling; troubleshot hardware and software issues.</li>
+        <li>Installed, configured and maintained CentOS and Windows 7/10 systems.</li>
+        <li>Configured MikroTik Cloud Hosted Routers for networking labs using OSPF, BGP, MPLS/LDP, MPLS L3 VPN, IPsec VPN and traffic policing.</li>
+      </ul>
+    </div>
+
+    <div class="job reveal">
+      <div class="job-head">
+        <div class="job-org">NCSR "Demokritos" — Internet Systematics Lab</div>
+        <div class="job-period">Oct 2015 – Mar 2016</div>
+      </div>
+      <div class="job-role">SDN Engineer</div>
+      <ul>
+        <li>Evaluated POX, Ryu, OpenDaylight and ONOS SDN controllers.</li>
+        <li>Implemented Ariadne data-center network functions using an HP OpenFlow-enabled switch and the ONOS SDN controller.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="node"></div>
+    <div class="eyebrow">03 — EU Projects</div>
+    <h2 class="section-title">Programs I've contributed to</h2>
+    <div class="projects-grid reveal">
+      <div class="project-card"><div class="project-name">OPTIMUS-6G</div><div class="project-meta">SNS JU · Task Leader</div></div>
+      <div class="project-card"><div class="project-name">6G-BRICKS</div><div class="project-meta">SNS JU · Stream C</div></div>
+      <div class="project-card"><div class="project-name">XGAIN</div><div class="project-meta">Horizon Europe · Task Leader</div></div>
+      <div class="project-card"><div class="project-name">MARSAL</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">TERAWAY</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">5G-VICTORI</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">5G-VINNI</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">5G BLUESPACE</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">SPEED-5G</div><div class="project-meta">5GPPP</div></div>
+      <div class="project-card"><div class="project-name">CHARISMA</div><div class="project-meta">5GPPP</div></div>
+    </div>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section id="toolkit">
+    <div class="node"></div>
+    <div class="eyebrow">04 — Technical Toolkit</div>
+    <h2 class="section-title">What I build with</h2>
+    <div class="toolkit-grid reveal">
+      <div>
+        <div class="toolkit-cat-title">Programming &amp; Web</div>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">Java</span><span class="chip">JavaScript</span>
+          <span class="chip">React</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">Bash</span>
+        </div>
+      </div>
+      <div>
+        <div class="toolkit-cat-title">Cloud &amp; Platforms</div>
+        <div class="chips">
+          <span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">VirtualBox</span>
+        </div>
+      </div>
+      <div>
+        <div class="toolkit-cat-title">Networking &amp; APIs</div>
+        <div class="chips">
+          <span class="chip">NETCONF</span><span class="chip">SNMP</span><span class="chip">REST</span>
+          <span class="chip">OpenFlow</span><span class="chip">tcpdump</span><span class="chip">Wireshark</span>
+          <span class="chip">iPerf</span><span class="chip">Postman</span>
+        </div>
+      </div>
+      <div>
+        <div class="toolkit-cat-title">Observability &amp; Databases</div>
+        <div class="chips">
+          <span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">SQLite</span>
+          <span class="chip">MongoDB</span><span class="chip">Redis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="node"></div>
+    <div class="eyebrow">05 — Education &amp; Certifications</div>
+    <h2 class="section-title">Foundations</h2>
+
+    <div class="edu-block reveal">
+      <div class="edu-degree">MEng, Electrical and Computer Engineering</div>
+      <div class="edu-school">National Technical University of Athens</div>
+      <div class="edu-period">Sep 2009 – Oct 2015</div>
+      <div class="edu-thesis">Thesis: Use of OpenFlow for entropy-based DDoS detection and hybrid honeypots.</div>
+    </div>
+
+    <div class="cert-cols reveal">
+      <div>
+        <h4>Udemy</h4>
+        <p>Electronics for Makers · Design Flight Computers &amp; Controllers · Transmitter &amp; Receiver Design Architectures for RF Systems · Telecom Site Infrastructure · Observability with Grafana, Prometheus, Loki, Alloy &amp; Tempo · Spring Framework Master Class · Kubernetes and Docker: The Container Masterclass.</p>
+      </div>
+      <div>
+        <h4>Coursera</h4>
+        <p>Data Analysis with Python · Machine Learning with Python.</p>
+      </div>
+      <div>
+        <h4>Publications &amp; Membership</h4>
+        <p>Google Scholar profile · Technical Chamber of Greece — Electrical Engineer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="node"></div>
+    <div class="eyebrow">06 — Contact</div>
+    <h2 class="section-title">Get in touch</h2>
+    <div class="contact-grid reveal">
+      <div class="contact-card">
+        <div class="contact-label">Email</div>
+        <a class="contact-value" href="mailto:kchartsias(at)yahoo.gr">kchartsias(at)yahoo.gr</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-label">Phone</div>
+        <a class="contact-value" href="tel:+306930776230">+30 693 077 6230</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-label">Google Scholar</div>
+        <a class="contact-value" href="https://scholar.google.com/citations?user=XQZe3GsAAAAJ" target="_blank" rel="noopener">scholar.google.com/citations</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-label">Membership</div>
+        <div class="contact-value" style="color:var(--text-muted)">Technical Chamber of Greece</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    KOSTAS CHARTSIAS<span id="year"></span>
+  </footer>
+</main>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // active nav link highlighting
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const setActive = () => {
+    let current = sections[0]?.id;
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= 120) current = sec.id;
+    });
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  };
+  document.addEventListener('scroll', setActive, { passive: true });
+  setActive();
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
